@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Name the Company · Vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #0d0d0d;
+      --surface:       #141414;
+      --surface-hover: #1c1c1c;
+      --border:        #252525;
+      --border-hover:  #c9a84c;
+      --gold:          #c9a84c;
+      --gold-bright:   #dbbe6e;
+      --gold-dim:      #8a6d28;
+      --text:          #f0ede8;
+      --text-muted:    #7a7672;
+      --text-faint:    #3a3a3a;
+      --font-serif:    'Cormorant Garamond', Georgia, serif;
+      --font-sans:     'DM Sans', system-ui, sans-serif;
+      --radius:        16px;
+      --ease-bounce:   cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html { height: 100%; }
+
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* ─── SCREENS ─────────────────────────────── */
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ─── BUTTONS ─────────────────────────────── */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 40px;
+      height: 52px;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.18s, box-shadow 0.18s;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #0d0d0d;
+    }
+    .btn-gold:hover {
+      background: var(--gold-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 36px rgba(201, 168, 76, 0.28);
+    }
+    .btn-gold:active { transform: translateY(0); box-shadow: none; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ─── LANDING ─────────────────────────────── */
+
+    #screen-landing { text-align: center; }
+
+    .landing-inner {
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .eyebrow {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .ornament {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+    }
+
+    h1.headline {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .subtext {
+      font-size: 0.9375rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 300px;
+    }
+
+    /* ─── MATCHUP ─────────────────────────────── */
+
+    #screen-matchup {
+      justify-content: center;
+      gap: 36px;
+      padding-top: 48px;
+      padding-bottom: 48px;
+    }
+
+    .matchup-top {
+      text-align: center;
+      width: 100%;
+      max-width: 640px;
+      flex-shrink: 0;
+    }
+
+    .round-label {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      max-width: 380px;
+      height: 1px;
+      background: var(--border);
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--gold);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .match-counter {
+      margin-top: 10px;
+      font-size: 0.6875rem;
+      color: var(--text-faint);
+      letter-spacing: 0.08em;
+    }
+
+    /* Cards row */
+    .cards-row {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      max-width: 700px;
+      min-height: 260px;
+      flex-shrink: 0;
+    }
+
+    .name-card {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 36px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        background 0.22s ease,
+        border-color 0.22s ease,
+        transform 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    /* Warm glow from bottom on hover */
+    .name-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 110%, rgba(201, 168, 76, 0.12) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .name-card:hover,
+    .name-card:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--gold);
+      transform: translateY(-8px);
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(201, 168, 76, 0.18),
+        0 10px 28px rgba(201, 168, 76, 0.08);
+    }
+
+    .name-card:hover::after,
+    .name-card:focus-visible::after { opacity: 1; }
+
+    .name-card:active {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition-duration: 0.08s;
+    }
+
+    .card-name {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      line-height: 1.1;
+      pointer-events: none;
+    }
+
+    /* vs separator */
+    .vs-col {
+      width: 72px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-label {
+      font-size: 0.625rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    /* ─── MOBILE ──────────────────────────────── */
+
+    @media (max-width: 580px) {
+      #screen-matchup {
+        padding: 32px 20px;
+        gap: 24px;
+        justify-content: flex-start;
+        padding-top: 40px;
+      }
+
+      .cards-row {
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .vs-col {
+        width: 100%;
+        height: 44px;
+      }
+
+      .name-card {
+        min-height: 120px;
+        padding: 32px 24px;
+        border-radius: 12px;
+      }
+
+      /* Disable translateY on touch devices — hover is "sticky" after tap */
+      .name-card:hover { transform: none; }
+    }
+
+    /* ─── RESULTS ─────────────────────────────── */
+
+    #screen-results { text-align: center; gap: 40px; }
+
+    .results-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h2.results-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    /* Podium: 2nd | 1st | 3rd */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 160px;
+      animation: card-rise 0.6s var(--ease-bounce) backwards;
+    }
+
+    .result-card.rank-1 {
+      border-color: var(--gold);
+      box-shadow:
+        0 0 56px rgba(201, 168, 76, 0.16),
+        0 0 0 1px rgba(201, 168, 76, 0.08);
+      padding: 36px 24px;
+      width: 180px;
+      animation-delay: 0.05s;
+    }
+
+    .result-card.rank-2 { animation-delay: 0.15s; }
+    .result-card.rank-3 { animation-delay: 0.25s; }
+
+    @keyframes card-rise {
+      from { opacity: 0; transform: translateY(28px) scale(0.93); }
+      to   { opacity: 1; transform: translateY(0)  scale(1); }
+    }
+
+    .result-medal { font-size: 2rem; line-height: 1; }
+
+    .result-name {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .result-rank-label {
+      font-size: 0.5875rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      .podium {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .result-card { width: 240px; }
+      .result-card.rank-1 { width: 240px; order: -1; }
+      .result-card.rank-2 { animation-delay: 0.1s; }
+      .result-card.rank-3 { animation-delay: 0.18s; }
+    }
+
+    /* ─── CONFETTI ────────────────────────────── */
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .c {
+      position: absolute;
+      top: -14px;
+      opacity: 0;
+      animation: confetti-fall linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      0%   { opacity: 1;    transform: translate(0, 0)           rotate(0deg);   }
+      100% { opacity: 0.05; transform: translate(var(--dx), 108vh) rotate(var(--spin)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ───────────────────────────────────────────
+       SCREEN 1: LANDING
+  ─────────────────────────────────────────────── -->
+  <div class="screen active" id="screen-landing">
+    <div class="landing-inner">
+      <p class="eyebrow">Company Name Tournament</p>
+      <div class="ornament"></div>
+      <h1 class="headline">What should<br>we call it?</h1>
+      <p class="subtext">Vote through 16 head-to-head matchups. Your picks advance the bracket. Your winner is revealed at the end.</p>
+      <button class="btn btn-gold" onclick="startVoting()">Start Voting</button>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       SCREEN 2: MATCHUP
+  ─────────────────────────────────────────────── -->
+  <div class="screen" id="screen-matchup">
+
+    <div class="matchup-top">
+      <p class="round-label" id="js-round-label">Round of 16 · Match 1 of 8</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="js-progress" style="width:0%"></div>
+      </div>
+      <p class="match-counter" id="js-counter">Match 1 of 16</p>
+    </div>
+
+    <div class="cards-row">
+      <div class="name-card"
+           id="card-a"
+           role="button"
+           tabindex="0"
+           onclick="vote('a')"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();vote('a')}">
+        <span class="card-name" id="name-a">—</span>
+      </div>
+
+      <div class="vs-col" aria-hidden="true">
+        <span class="vs-label">vs</span>
+      </div>
+
+      <div class="name-card"
+           id="card-b"
+           role="button"
+           tabindex="0"
+           onclick="vote('b')"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();vote('b')}">
+        <span class="card-name" id="name-b">—</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       SCREEN 3: RESULTS
+  ─────────────────────────────────────────────── -->
+  <div class="screen" id="screen-results">
+
+    <div id="confetti" aria-hidden="true"></div>
+
+    <div class="results-inner">
+      <p class="eyebrow">Tournament Complete</p>
+      <h2 class="results-title">Your Top 3</h2>
+
+      <div class="podium" role="list">
+        <!-- Podium order: 2nd | 1st | 3rd for visual "podium" effect on desktop -->
+        <div class="result-card rank-2" role="listitem">
+          <div class="result-medal">🥈</div>
+          <div class="result-name" id="name-2nd">—</div>
+          <div class="result-rank-label">Runner-Up</div>
+        </div>
+
+        <div class="result-card rank-1" role="listitem">
+          <div class="result-medal">🥇</div>
+          <div class="result-name" id="name-1st">—</div>
+          <div class="result-rank-label">Winner</div>
+        </div>
+
+        <div class="result-card rank-3" role="listitem">
+          <div class="result-medal">🥉</div>
+          <div class="result-name" id="name-3rd">—</div>
+          <div class="result-rank-label">Third Place</div>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" onclick="resetApp()">Vote Again</button>
+    </div>
+
+  </div>
+
+  <script>
+    // ─── SEEDS ────────────────────────────────────────────────
+    // Listed in seed order (1 = strongest, 16 = weakest)
+
+    const SEEDS = [
+      'Freehold',  // seed  1
+      'Meridian',  // seed  2
+      'Velari',    // seed  3
+      'Clozr',     // seed  4
+      'Trellis',   // seed  5
+      'Operis',    // seed  6
+      'Vela',      // seed  7
+      'Certis',    // seed  8
+      'Vest',      // seed  9
+      'Tenure',    // seed 10
+      'Granta',    // seed 11
+      'Conductr',  // seed 12
+      'Signum',    // seed 13
+      'Habendum',  // seed 14
+      'Dominium',  // seed 15
+      'Convey',    // seed 16
+    ];
+
+    // ─── MATCH DEFINITIONS ───────────────────────────────────
+    // Participants are defined either by seed index or by the
+    // winner/loser of a previous match (resolved at runtime).
+
+    const MATCH_DEFS = [
+      // Round of 16 — standard single-elimination seeding
+      { round: 'Round of 16', num: 1, of: 8, a: {seed:0},  b: {seed:15} }, // 1 vs 16
+      { round: 'Round of 16', num: 2, of: 8, a: {seed:7},  b: {seed:8}  }, // 8 vs 9
+      { round: 'Round of 16', num: 3, of: 8, a: {seed:4},  b: {seed:11} }, // 5 vs 12
+      { round: 'Round of 16', num: 4, of: 8, a: {seed:3},  b: {seed:12} }, // 4 vs 13
+      { round: 'Round of 16', num: 5, of: 8, a: {seed:2},  b: {seed:13} }, // 3 vs 14
+      { round: 'Round of 16', num: 6, of: 8, a: {seed:5},  b: {seed:10} }, // 6 vs 11
+      { round: 'Round of 16', num: 7, of: 8, a: {seed:6},  b: {seed:9}  }, // 7 vs 10
+      { round: 'Round of 16', num: 8, of: 8, a: {seed:1},  b: {seed:14} }, // 2 vs 15
+
+      // Quarterfinals — winners of pairs of R16 matches
+      { round: 'Quarterfinal', num: 1, of: 4, a: {match:0, result:'winner'}, b: {match:1, result:'winner'} },
+      { round: 'Quarterfinal', num: 2, of: 4, a: {match:2, result:'winner'}, b: {match:3, result:'winner'} },
+      { round: 'Quarterfinal', num: 3, of: 4, a: {match:4, result:'winner'}, b: {match:5, result:'winner'} },
+      { round: 'Quarterfinal', num: 4, of: 4, a: {match:6, result:'winner'}, b: {match:7, result:'winner'} },
+
+      // Semifinals — winners of QF pairs
+      { round: 'Semifinal', num: 1, of: 2, a: {match:8,  result:'winner'}, b: {match:9,  result:'winner'} },
+      { round: 'Semifinal', num: 2, of: 2, a: {match:10, result:'winner'}, b: {match:11, result:'winner'} },
+
+      // 3rd Place — losers of both semifinals (played before the final)
+      { round: '3rd Place', num: null, of: null, a: {match:12, result:'loser'}, b: {match:13, result:'loser'} },
+
+      // Final — winners of both semifinals
+      { round: 'Final', num: null, of: null, a: {match:12, result:'winner'}, b: {match:13, result:'winner'} },
+    ];
+
+    const TOTAL = MATCH_DEFS.length; // 16
+
+    // ─── STATE ───────────────────────────────────────────────
+
+    let results  = []; // results[i] = { winner: string, loser: string }
+    let current  = 0;
+    let busy     = false; // guard against double-taps
+
+    function initState() {
+      results = Array.from({ length: TOTAL }, () => ({ winner: null, loser: null }));
+      current = 0;
+      busy    = false;
+    }
+
+    // ─── PARTICIPANT RESOLUTION ───────────────────────────────
+
+    function resolve(src) {
+      if ('seed' in src) return SEEDS[src.seed];
+      return results[src.match][src.result];
+    }
+
+    function getParticipants(idx) {
+      const def = MATCH_DEFS[idx];
+      return { a: resolve(def.a), b: resolve(def.b) };
+    }
+
+    // ─── SCREEN TRANSITIONS ──────────────────────────────────
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // ─── APP FLOW ────────────────────────────────────────────
+
+    function startVoting() {
+      initState();
+      renderMatch();
+      showScreen('screen-matchup');
+    }
+
+    function renderMatch() {
+      const def  = MATCH_DEFS[current];
+      const { a, b } = getParticipants(current);
+
+      // Round label — e.g. "Quarterfinal · Match 2 of 4"
+      let label = def.round;
+      if (def.num) label += ` · Match ${def.num} of ${def.of}`;
+      document.getElementById('js-round-label').textContent = label;
+
+      // Progress bar (0% at match 1, fills as matches complete)
+      const pct = Math.round((current / TOTAL) * 100);
+      document.getElementById('js-progress').style.width = pct + '%';
+      document.getElementById('js-counter').textContent  = `Match ${current + 1} of ${TOTAL}`;
+
+      // Participant names
+      document.getElementById('name-a').textContent = a;
+      document.getElementById('name-b').textContent = b;
+
+      busy = false;
+    }
+
+    function vote(side) {
+      if (busy) return;
+      busy = true;
+
+      const { a, b } = getParticipants(current);
+      results[current].winner = side === 'a' ? a : b;
+      results[current].loser  = side === 'a' ? b : a;
+
+      current++;
+
+      if (current >= TOTAL) {
+        showResults();
+      } else {
+        renderMatch();
+      }
+    }
+
+    function showResults() {
+      // Final (index 15): winner = 1st, loser = 2nd
+      // 3rd place (index 14): winner = 3rd
+      document.getElementById('name-1st').textContent = results[15].winner;
+      document.getElementById('name-2nd').textContent = results[15].loser;
+      document.getElementById('name-3rd').textContent = results[14].winner;
+
+      spawnConfetti();
+      showScreen('screen-results');
+    }
+
+    function resetApp() {
+      document.getElementById('confetti').innerHTML = '';
+      showScreen('screen-landing');
+    }
+
+    // ─── CONFETTI ────────────────────────────────────────────
+
+    const PALETTE = [
+      '#c9a84c', '#dbbe6e', '#f0ede8',
+      '#8a6d28', '#e8d5a0', '#fff8e7', '#b8963a',
+    ];
+
+    function spawnConfetti() {
+      const container = document.getElementById('confetti');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 100; i++) {
+        const el       = document.createElement('div');
+        el.className   = 'c';
+        const color    = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        const left     = Math.random() * 100;
+        const delay    = Math.random() * 2.2;
+        const duration = 2.4 + Math.random() * 2.6;
+        const w        = 5 + Math.random() * 9;
+        const isCircle = Math.random() > 0.55;
+        const h        = isCircle ? w : w * (0.25 + Math.random() * 0.35);
+        const dx       = (Math.random() - 0.5) * 240; // horizontal drift
+        const spin     = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 720);
+
+        el.style.cssText = `
+          left: ${left}%;
+          width: ${w}px;
+          height: ${h}px;
+          background: ${color};
+          border-radius: ${isCircle ? '50%' : '2px'};
+          animation-delay: ${delay}s;
+          animation-duration: ${duration}s;
+          --dx: ${dx}px;
+          --spin: ${spin}deg;
+        `;
+        container.appendChild(el);
+      }
+    }
+  </script>
+</body>
+</html>
